@@ -86,6 +86,7 @@ approve() {
     die "key $k already signed ${used##* }, retry it with: $0 approve $name $signer ${used##* } [forge script args...]"
   [ -n "$used" ] || echo "$entry" >>"$log"
 
+  # signing separated from submit to ensure seeds / private keys aren't leaked
   out=$(run_seeded "$s" --rpc-url "$ETH_RPC_URL" --sig "sign(address,bytes32,uint256)" "$signer" "$hash" "$k")
   next=$(returned next <<<"$out")
   sig=$(returned sig <<<"$out")

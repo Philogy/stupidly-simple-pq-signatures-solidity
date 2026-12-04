@@ -20,9 +20,9 @@ Unlike other hash-only signature schemes such as SPHINCS+ and its variants (e.g.
 SLH-DSA), the scheme is much simpler both conceptually and from an implementation
 perspective. Structurally it's FORS (with k = 32, tree height a = 8).
 
-The reduction in complexity is however not entirely free, to make the scheme robust it's
+The reduction in complexity is however not entirely free, to ensure the scheme robust it's
 used as a one-time signature scheme, meaning every private
-key may only securely be used to sign **one message**. Using it practically requires
+key may only be used to sign **one message**. Using it practically requires
 rotating keys with every signature. The provided `SafeLamportSigner` has every signed
 message include the next public key.
 
