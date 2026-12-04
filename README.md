@@ -12,7 +12,7 @@ Lamport-style post-quantum signature scheme. This scheme is _post-quantum_
 because it does not rely on the hardness of factoring or discrete logarithms
 (RSA, ECDSA). In fact it doesn't even rely on lattices, **only hash functions**.
 
-The cost of calling `SafeLamportSigner.approve`, which verifies the signature and updates the public key, is ~391k gas (EVM version `prague`).
+The cost of calling `SafeLamportSigner.approve`, which verifies a signature and rotates the public key, is ~391k gas (EVM version `prague`).
 
 ## KISS (Keep It Simple, Stupid)
 
