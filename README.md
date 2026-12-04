@@ -1,12 +1,5 @@
 # Stupidly Simple Post-Quantum Signing for Ethereum
 
-> [!WARNING]
-> The contracts and cryptography in this project are unaudited. While
-> purposefully kept extremely simple you are likely still better off using a
-> setup that just rotates a normal Ethereum address on every signature. While
-> not fully post-quantum it is a reasonable alternative if you're afraid
-> of short-term threats to ECC.
-
 This repo provides a minimal, 12-line Solidity implementation of a
 Lamport-style post-quantum signature scheme. This scheme is _post-quantum_
 because it does not rely on the hardness of factoring or discrete logarithms
