@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+state_dir=${PQSAFE_DIR:-$HOME/.foundry/pqsafe}
+keystores=$state_dir/keystores
+
+usage() {
+  cat >&2 <<'EOF'
+usage:
+  pqsafe new <name>
+  pqsafe pubkey <name>
+  pqsafe approve <name> <signer> <safeTxHash> [forge script args...]
+
+new      creates a Lamport seed in its own cast keystore directory, $PQSAFE_DIR/keystores
+         (default ~/.foundry/pqsafe/keystores), out of reach of `--account`, and prints its pubkey
+pubkey   prints the seed's initial pkHash, the SafeLamportSigner constructor argument
+approve  signs safeTxHash with the signer's current key, then submits it with a separate forge script
+         run that never sees the seed. RPC comes from ETH_RPC_URL, remaining args are passed to the
+         submitting forge script (e.g. --account relayer --broadcast)
+
+Every signed key is recorded in $PQSAFE_DIR/<name>.log before signing, and a key is never signed
+for a different transaction, even if submission failed.
+EOF
+  exit 1
+}
+
+die() {
+  echo "pqsafe: $*" >&2
+  exit 1
+}
+
+seed() {
+  cast wallet decrypt-keystore --keystore-dir "$keystores" "$1" | awk '{print $NF}'
+}
+
+run_script() {
+  forge script --root "$root" "$root/script/SafeLamportSigner.s.sol:SafeLamportSignerScript" "$@"
+}
+
+run_seeded() {
+  local s=$1
+  shift
+  PQ_SEED=$s run_script "$@"
+}
+
+returned() {
+  awk -v name="$1:" '$1 == name {sub(/^[^ ]+ [^ ]+ /, ""); print}'
+}
+
+new() {
+  [ $# -eq 1 ] || usage
+  mkdir -p "$keystores"
+  cast wallet new "$keystores" "$1" >/dev/null
+  pubkey "$1"
+}
+
+pubkey() {
+  [ $# -eq 1 ] || usage
+  local s
+  s=$(seed "$1")
+  run_seeded "$s" --sig "pkHash()" | returned 0
+}
+
+approve() {
+  [ $# -ge 3 ] || usage
+  local name=$1 signer=$2 hash=$3 chain k s log entry used out next sig
+  shift 3
+  : "${ETH_RPC_URL:?approve needs ETH_RPC_URL}"
+
+  signer=$(cast to-check-sum-address "$signer")
+  [[ $hash =~ ^0x[0-9a-fA-F]{64}$ ]] || die "invalid safeTxHash: $hash"
+  hash=$(echo "$hash" | tr A-F a-f)
+  chain=$(cast chain-id --rpc-url "$ETH_RPC_URL")
+  k=$(cast call "$signer" "nonce()(uint256)" --rpc-url "$ETH_RPC_URL" | awk '{print $1}')
+  s=$(seed "$name")
+
+  log=$state_dir/$name.log
+  touch "$log"
+  entry="$k $chain $signer $hash"
+
+  used=$(awk -v c="$chain" -v s="$signer" '$2 != c || $3 != s' "$log")
+  [ -z "$used" ] || die "seed already used for another signer: $used"
+  used=$(awk -v k="$k" '$1 == k' "$log")
+  [ -z "$used" ] || [ "$used" = "$entry" ] ||
+    die "key $k already signed ${used##* }, retry it with: $0 approve $name $signer ${used##* } [forge script args...]"
+  [ -n "$used" ] || echo "$entry" >>"$log"
+
+  out=$(run_seeded "$s" --rpc-url "$ETH_RPC_URL" --sig "sign(address,bytes32,uint256)" "$signer" "$hash" "$k")
+  next=$(returned next <<<"$out")
+  sig=$(returned sig <<<"$out")
+  [ -n "$next" ] && [ -n "$sig" ] || die "signing failed"
+
+  run_script --rpc-url "$ETH_RPC_URL" --sig "submit(address,bytes32,bytes32,bytes32[9][32])" \
+    "$signer" "$hash" "$next" "$sig" "$@"
+}
+
+cmd=${1:-}
+[ $# -gt 0 ] && shift
+case $cmd in
+  new) new "$@" ;;
+  pubkey) pubkey "$@" ;;
+  approve) approve "$@" ;;
+  *) usage ;;
+esac
