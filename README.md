@@ -52,6 +52,9 @@ for (uint256 i = 0; i < CHUNKS; ++i) {
 return keccak256(abi.encode(roots));
 ```
 
+(Yes that's it. No yeah really, that's the entire signature verification, no
+libraries.)
+
 ## How it Works
 
 ### Assumptions
