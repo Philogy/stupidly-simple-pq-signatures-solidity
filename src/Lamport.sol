@@ -16,7 +16,7 @@ library Lamport {
             bytes32 node = keccak256(abi.encode(sig[i][0]));
             for (uint256 j = 0; j < DEPTH; ++j) {
                 bytes32 sibling = sig[i][j + 1];
-                node = value % 2 == 0 ? keccak256(abi.encode(node, sibling)) : keccak256(abi.encode(sibling, node));
+                node = keccak256(value % 2 == 0 ? abi.encode(node, sibling) : abi.encode(sibling, node));
                 value = value / 2;
             }
             roots[i] = node;
