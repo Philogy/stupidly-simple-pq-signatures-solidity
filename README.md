@@ -77,12 +77,12 @@ In Lamport's original signature scheme this is achieved quite simply by
 generating 2 secrets per bit in our message. So `32 bytes x (8 bits / byte) x (2
 secrets / bit)` = 512 secrets. So for each bit $i$ we'll have a pair of secrets
 $(s_{i,0}, s_{i,1})$. Naively our public key is then just the hashes of all our
-secrets: $\{h(s_{0,0}),\ h(s_{0,1}),\ h(s_{1,0}),\ h(s_{1,1}), \dots\ ,
-h(s_{255,0}), h(s_{255,1}) \}$.
+secrets: $\lbraceh(s_{0,0}),\ h(s_{0,1}),\ h(s_{1,0}),\ h(s_{1,1}), \dots\ ,
+h(s_{255,0}), h(s_{255,1}) \rbrace$.
 
 Signing a message is then as simple as revealing the secret for the bit at every
 position in the message we wish to sign. Say the bits start with `00110...` then
-we'd reveal $\{ s_{0,0},\ s_{1, 0},\ s_{2, 1},\ s_{3, 1},\ s_{4, 0},\dots \}$.
+we'd reveal $\lbrace s_{0,0},\ s_{1, 0},\ s_{2, 1},\ s_{3, 1},\ s_{4, 0},\dots \rbrace$.
 
 Verifying the signature is as simple as rehashing those secrets and verifying
 the match. Our hash function tells us that this is only possible **if we knew
@@ -104,7 +104,7 @@ Lamport signatures:
 2. We generate 256 secrets per **byte** for every byte in our digest length (32),
    or rather 1 secret per possible byte value. We then commit to these values in
    a Merkle tree. This allows us to sign a full byte using 9 values, giving us
-   an efficiency of 1.13 hashes / bit in the signature rather than 2 hashes / bit.
+   an efficiency of 1.125 hashes / bit in the signature rather than 2 hashes / bit.
 
 This can be seen as a generalization of Lamport signatures where the base
 Lamport signature scheme uses a Merkle tree of depth 1 and we're using a Merkle
