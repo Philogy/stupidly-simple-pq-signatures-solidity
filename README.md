@@ -77,7 +77,7 @@ In Lamport's original signature scheme this is achieved quite simply by
 generating 2 secrets per bit in our message. So `32 bytes x (8 bits / byte) x (2
 secrets / bit)` = 512 secrets. So for each bit $i$ we'll have a pair of secrets
 $(s_{i,0}, s_{i,1})$. Naively our public key is then just the hashes of all our
-secrets: $\lbraceh(s_{0,0}),\ h(s_{0,1}),\ h(s_{1,0}),\ h(s_{1,1}), \dots\ ,
+secrets: $\lbrace h(s_{0,0}),\ h(s_{0,1}),\ h(s_{1,0}),\ h(s_{1,1}), \dots\ ,
 h(s_{255,0}), h(s_{255,1}) \rbrace$.
 
 Signing a message is then as simple as revealing the secret for the bit at every
