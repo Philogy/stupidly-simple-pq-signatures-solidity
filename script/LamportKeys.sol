@@ -2,6 +2,10 @@
 pragma solidity ^0.8.28;
 
 library LamportKeys {
+    function domainSeed(bytes32 seed, uint256 chainId, address safe) internal pure returns (bytes32) {
+        return keccak256(abi.encode(seed, chainId, safe));
+    }
+
     function secret(bytes32 seed, uint256 k, uint256 i, uint256 value) internal pure returns (bytes32) {
         return keccak256(abi.encode(seed, k, i, value));
     }

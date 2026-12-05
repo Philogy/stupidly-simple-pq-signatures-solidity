@@ -9,7 +9,7 @@ import {SafeLamportSigner, ISafe} from "../src/SafeLamportSigner.sol";
 import {LamportKeys} from "../script/LamportKeys.sol";
 
 contract SafeLamportSignerBench is Test {
-    bytes32 constant SEED = keccak256("seed");
+    bytes32 SEED;
 
     uint256 ownerKey = 0xA11CE;
     address owner = vm.addr(ownerKey);
@@ -25,6 +25,7 @@ contract SafeLamportSignerBench is Test {
         safe = Safe(payable(address(new SafeProxyFactory().createProxyWithNonce(address(new Safe()), init, 0))));
         vm.deal(address(safe), 10 ether);
 
+        SEED = LamportKeys.domainSeed(keccak256("seed"), block.chainid, address(safe));
         signer = new SafeLamportSigner(ISafe(address(safe)), LamportKeys.pkHash(SEED, 0));
 
         bytes memory addOwner = abi.encodeCall(safe.addOwnerWithThreshold, (address(signer), 2));

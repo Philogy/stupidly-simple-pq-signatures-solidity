@@ -6,8 +6,8 @@ import {SafeLamportSigner} from "../src/SafeLamportSigner.sol";
 import {LamportKeys} from "./LamportKeys.sol";
 
 contract SafeLamportSignerScript is Script {
-    function pkHash() external view returns (bytes32) {
-        return LamportKeys.pkHash(vm.envBytes32("PQ_SEED"), 0);
+    function pkHash(uint256 chainId, address safe) external view returns (bytes32) {
+        return LamportKeys.pkHash(LamportKeys.domainSeed(vm.envBytes32("PQ_SEED"), chainId, safe), 0);
     }
 
     function sign(SafeLamportSigner signer, bytes32 safeTxHash, uint256 k)
@@ -15,7 +15,7 @@ contract SafeLamportSignerScript is Script {
         view
         returns (bytes32 next, bytes32[9][32] memory sig)
     {
-        bytes32 seed = vm.envBytes32("PQ_SEED");
+        bytes32 seed = LamportKeys.domainSeed(vm.envBytes32("PQ_SEED"), block.chainid, address(signer.safe()));
         require(signer.nonce() == k, "signer nonce moved");
         require(signer.pkHash() == LamportKeys.pkHash(seed, k), "seed does not match signer");
 

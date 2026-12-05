@@ -13,8 +13,10 @@ contract SafeLamportSigner {
     uint256 public nonce;
 
     error InvalidSignature();
+    error InvalidPubKey();
 
     constructor(ISafe safe_, bytes32 pkHash_) {
+        require(pkHash_ != 0, InvalidPubKey());
         safe = safe_;
         pkHash = pkHash_;
     }
@@ -25,6 +27,7 @@ contract SafeLamportSigner {
 
     function approve(bytes32 safeTxHash, bytes32 nextPkHash, bytes32[9][32] calldata sig) external {
         require(Lamport.lamport8BitRecover(digest(safeTxHash, nextPkHash), sig) == pkHash, InvalidSignature());
+        require(nextPkHash != 0, InvalidPubKey());
         pkHash = nextPkHash;
         ++nonce;
         safe.approveHash(safeTxHash);
